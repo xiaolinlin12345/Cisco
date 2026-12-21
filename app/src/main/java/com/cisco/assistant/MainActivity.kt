@@ -3,6 +3,14 @@ package com.cisco.assistant
 import android.content.Intent
 import android.provider.Settings
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import java.util.Locale
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.*
@@ -30,15 +38,32 @@ import androidx.compose.ui.unit.sp
 private data class ChatLine(val fromUser: Boolean, val text: String)
 
 class MainActivity : ComponentActivity() {
+    private var voice: TextToSpeech? = null
+    private var voiceReady = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        voice = TextToSpeech(this) { status ->
+            voiceReady = status == TextToSpeech.SUCCESS
+            if (voiceReady) voice?.language = Locale.SIMPLIFIED_CHINESE
+        }
         setContent {
             CiscoApp(
                 onEnableNavigation = {
                     startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                },
+                onSpeak = { text ->
+                    if (voiceReady) voice?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cisco-reply")
                 }
             )
         }
+    }
+
+    override fun onDestroy() {
+        voice?.stop()
+        voice?.shutdown()
+        voice = null
+        super.onDestroy()
     }
 }
 
@@ -83,8 +108,26 @@ private fun CiscoAvatar(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CiscoApp(onEnableNavigation: () -> Unit) {
+private fun CiscoApp(onEnableNavigation: () -> Unit, onSpeak: (String) -> Unit) {
+    val context = LocalContext.current
     var draft by remember { mutableStateOf("") }
+    var voiceError by remember { mutableStateOf("") }
+    val speechResult = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val recognized = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!recognized.isNullOrBlank()) draft = recognized
+    }
+    val audioPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "请对 Cisco 说话")
+            }
+            runCatching { speechResult.launch(intent) }.onFailure {
+                voiceError = "当前设备没有可用的语音识别服务。"
+            }
+        } else voiceError = "需要麦克风权限才能语音输入。"
+    }
     val messages = remember { mutableStateListOf<ChatLine>() }
     var baseUrl by remember { mutableStateOf("https://openrouter.ai/api/v1") }
     var modelName by remember { mutableStateOf("z-ai/glm-5.3:free") }
@@ -170,9 +213,22 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                     }
                 }
             }
+            if (voiceError.isNotBlank()) Text(voiceError, color = Color(0xFFFFB6A8), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 16.dp))
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.weight(1f), placeholder = { Text("和 Cisco 说句话…") }, shape = RoundedCornerShape(18.dp), singleLine = true)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(5.dp))
+                OutlinedButton(onClick = {
+                    voiceError = ""
+                    if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
+                            putExtra(RecognizerIntent.EXTRA_PROMPT, "请对 Cisco 说话")
+                        }
+                        runCatching { speechResult.launch(intent) }.onFailure { voiceError = "当前设备没有可用的语音识别服务。" }
+                    } else audioPermission.launch(Manifest.permission.RECORD_AUDIO)
+                }) { Text("🎙") }
+                Spacer(Modifier.width(5.dp))
                 Button(enabled = !isLoading && draft.isNotBlank(), onClick = {
                     val question = draft.trim()
                     if (question.isNotEmpty()) {
@@ -187,6 +243,7 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                             try {
                                 val answer = CiscoAiClient.reply(baseUrl, modelName, apiKey, history)
                                 messages.add(ChatLine(false, answer))
+                                onSpeak(answer)
                             } catch (e: Exception) {
                                 errorText = e.message ?: "连接 AI 失败，请检查网络和配置。"
                             } finally {
@@ -196,7 +253,7 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                     }
                 }) { Text(if (isLoading) "思考中…" else "发送") }
             }
-            Text("当前版本：AI 对话已接入配置入口 · 高德通知语音播报原型", color = Color(0xFF7185A5), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp))
+            Text("语音输入 · AI 回复朗读 · 高德通知播报（需授权）", color = Color(0xFF7185A5), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp))
         }
     }
 }
