@@ -30,7 +30,7 @@ object CiscoAiClient {
                 put(JSONObject().put("role", role).put("content", text))
             }
         }
-        val body = JSONObject().put("model", model).put("messages", messages).put("temperature", 0.6)
+        val body = JSONObject().put("model", model).put("messages", messages)
         val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 15000
