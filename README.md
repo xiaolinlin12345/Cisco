@@ -1,42 +1,33 @@
-# Cisco — AI Desktop Assistant
+# Cisco — Android AI Companion
 
-## Product direction
-Build a powerful, original AI desktop companion with an anime-style character. This is a desktop assistant project, not an Android-only app. The user's reference image is style inspiration only; create a distinct original character and do not copy its exact design.
+Cisco is being built first for the user's Android phone as a voice-first AI companion with an original anime-style character. The target is an interactive phone experience, including a floating companion where Android permissions and device compatibility allow.
 
-## Experience
-- A small always-on-top floating character on the desktop, draggable and able to show expressive states.
-- Clicking the character opens a full chat/workspace window.
-- Natural voice input and spoken responses, with optional wake/quick-access behavior.
-- Conversation history and user-controlled long-term memory.
-
-## Intelligence and capabilities
-- Connect to a strong hosted AI model through a provider abstraction; model choice is configurable.
-- Do not claim that a ChatGPT subscription model can be downloaded or embedded directly. API access, model availability, and usage costs depend on the provider.
-- Web search and webpage reading through explicit tools.
-- Coding, debugging, file assistance, and permissioned computer/task execution.
+## Product goals
+- Original cute anime-style assistant character; visual inspiration only, never copy the reference image.
+- One-tap voice conversation, spoken replies, conversation interruption where supported.
+- Strong hosted AI model through a replaceable provider layer; model/API availability and usage costs must be verified before integration.
+- Web search and webpage reading, coding/debugging, file assistance, and permissioned tools.
 - Image, video, audio, and writing creation through supported services.
-- Extensible tools/plugins and GitHub integration.
+- Conversation history and user-controlled long-term memory.
+- Emotionally intelligent communication, including relationship, interpersonal, and psychology knowledge.
+- Clear permissions, privacy controls, and confirmation before consequential actions.
 
-## Implementation direction
-- Desktop-first application (Windows initially; keep architecture portable where practical).
-- Desktop shell with a transparent, frameless, always-on-top companion window and a separate chat/workspace view.
-- Character rendering layer with original art, animation, and expression states.
-- Secure backend/service layer for model calls and tools; keep provider API keys out of source control.
-- Memory and settings stored locally with clear user controls; optional encrypted sync later.
-- Permission prompts and confirmation before consequential actions; visible status when tools are working.
-- Automated builds and release artifacts through GitHub Actions where practical.
+## Current implementation status
+The repository currently contains an early Kotlin/Jetpack Compose Android scaffold and a GitHub Actions workflow intended to build a debug APK. The chat response is still a local placeholder. Voice conversation, floating overlay, real AI/API connection, web tools, memory, and media generation are not implemented yet. Do not treat an APK as install-ready until the build succeeds and the artifact is verified.
 
-## User constraints
-- The user currently has an Android phone and has said they do not have a computer. Therefore, prioritize a repository-based workflow and phone-accessible previews/build delivery where possible. A Windows desktop app still needs a Windows device or a suitable remote build/test environment for final validation.
-- Repository: xiaolinlin12345/Cisco.
-- Do not claim any feature is implemented or tested until the code exists and the relevant build/device test has passed.
+## Build and progress
+- [Live development progress](PROGRESS.md)
+- [GitHub Actions build status](https://github.com/xiaolinlin12345/Cisco/actions)
+- [Repository commits](https://github.com/xiaolinlin12345/Cisco/commits/main)
 
-## Milestones
-1. Project scaffold and original companion visual.
-2. Floating desktop character, drag interaction, and chat window.
-3. Strong AI provider integration with streaming responses.
-4. Web search, coding tools, and permissioned task execution.
-5. Memory, voice, and media-generation integrations.
-6. Packaging, automated builds, security review, and real-device testing.
+## Planned milestones
+1. Android project scaffold and original character preview.
+2. Chat UI and Android interaction polish.
+3. Real AI provider integration with streaming responses.
+4. Voice input/output and conversational controls.
+5. Floating character/overlay with Android permission handling.
+6. Web search, coding tools, and safe permissioned actions.
+7. Memory, media creation integrations, packaging, and real-device testing.
 
-This file records the agreed product requirements. It does not imply that the milestones are already implemented.
+## Important
+The user currently has an Android phone and no computer, so prioritize phone-accessible builds and clear installation steps. Never claim a feature is implemented or tested until the code exists and the relevant build/device test has passed. Keep API keys out of source control; API use may incur separate charges and requires user approval.
