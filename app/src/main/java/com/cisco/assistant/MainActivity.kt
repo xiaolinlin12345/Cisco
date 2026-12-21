@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.offset
@@ -84,6 +86,13 @@ private fun CiscoAvatar(modifier: Modifier = Modifier) {
 private fun CiscoApp(onEnableNavigation: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatLine>() }
+    var baseUrl by remember { mutableStateOf("") }
+    var modelName by remember { mutableStateOf("") }
+    var apiKey by remember { mutableStateOf("") }
+    var showAiSettings by remember { mutableStateOf(true) }
+    var isLoading by remember { mutableStateOf(false) }
+    var errorText by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     val bg = Color(0xFF090D18)
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF83A0FF), background = bg, surface = Color(0xFF121D30))) {
         Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17284A), bg)))) {
@@ -123,6 +132,29 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                         }
                     }
                 }
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF182844)),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("🧠 AI 大脑设置", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { showAiSettings = !showAiSettings }) {
+                                Text(if (showAiSettings) "收起" else "配置")
+                            }
+                        }
+                        if (showAiSettings) {
+                            OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it.trim() }, modifier = Modifier.fillMaxWidth(), label = { Text("服务地址（HTTPS）") }, placeholder = { Text("https://你的服务商/v1") }, singleLine = true)
+                            OutlinedTextField(value = modelName, onValueChange = { modelName = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("模型名称") }, placeholder = { Text("填写服务商提供的模型 ID") }, singleLine = true)
+                            OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("API Key（仅本次运行保存在内存）") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                            Text("需要你自己的兼容接口和 API Key；服务商可能收费。密钥不会写入 GitHub，也不会持久保存。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+                        }
+                    }
+                }
+                if (errorText.isNotBlank()) {
+                    Text(errorText, color = Color(0xFFFF9D9D), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+                }
                 LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(messages) { line ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = if (line.fromUser) Arrangement.End else Arrangement.Start) {
@@ -136,15 +168,30 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.weight(1f), placeholder = { Text("和 Cisco 说句话…") }, shape = RoundedCornerShape(18.dp), singleLine = true)
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = {
-                    if (draft.isNotBlank()) {
-                        messages.add(ChatLine(true, draft.trim()))
-                        messages.add(ChatLine(false, "我收到啦！导航通知播报功能已加入，请先在系统设置中授权通知访问。"))
+                Button(enabled = !isLoading && draft.isNotBlank(), onClick = {
+                    val question = draft.trim()
+                    if (question.isNotEmpty()) {
+                        messages.add(ChatLine(true, question))
                         draft = ""
+                        errorText = ""
+                        isLoading = true
+                        val history = messages.dropLast(1).map { line ->
+                            (if (line.fromUser) "user" else "assistant") to line.text
+                        } + ("user" to question)
+                        scope.launch {
+                            try {
+                                val answer = CiscoAiClient.reply(baseUrl, modelName, apiKey, history)
+                                messages.add(ChatLine(false, answer))
+                            } catch (e: Exception) {
+                                errorText = e.message ?: "连接 AI 失败，请检查网络和配置。"
+                            } finally {
+                                isLoading = false
+                            }
+                        }
                     }
-                }) { Text("发送") }
+                }) { Text(if (isLoading) "思考中…" else "发送") }
             }
-            Text("当前版本：高德通知语音播报原型 · AI 云端接口尚未连接", color = Color(0xFF7185A5), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp))
+            Text("当前版本：AI 对话已接入配置入口 · 高德通知语音播报原型", color = Color(0xFF7185A5), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp))
         }
     }
 }
