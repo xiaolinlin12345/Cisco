@@ -2,6 +2,7 @@ package com.cisco.assistant
 
 import android.content.Intent
 import android.provider.Settings
+import android.net.Uri
 import android.os.Bundle
 import android.Manifest
 import android.content.pm.PackageManager
@@ -51,6 +52,13 @@ class MainActivity : ComponentActivity() {
             CiscoApp(
                 onEnableNavigation = {
                     startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                },
+                onEnableOverlay = {
+                    if (Settings.canDrawOverlays(this)) {
+                        startService(Intent(this, FloatingAssistantService::class.java))
+                    } else {
+                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                    }
                 },
                 onSpeak = { text ->
                     if (voiceReady) voice?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cisco-reply")
@@ -108,7 +116,7 @@ private fun CiscoAvatar(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CiscoApp(onEnableNavigation: () -> Unit, onSpeak: (String) -> Unit) {
+private fun CiscoApp(onEnableNavigation: () -> Unit, onEnableOverlay: () -> Unit, onSpeak: (String) -> Unit) {
     val context = LocalContext.current
     var draft by remember { mutableStateOf("") }
     var voiceError by remember { mutableStateOf("") }
@@ -152,6 +160,8 @@ private fun CiscoApp(onEnableNavigation: () -> Unit, onSpeak: (String) -> Unit) 
                         Text("已唤醒 · 正在等你", color = Color(0xFF9EADC5), fontSize = 12.sp)
                     }
                 }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onEnableOverlay) { Text("桌面悬浮") }
             }
             Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (messages.isEmpty()) {
