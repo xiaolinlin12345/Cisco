@@ -18,8 +18,8 @@ object CiscoAiClient {
         apiKey: String,
         conversation: List<Pair<String, String>>
     ): String = withContext(Dispatchers.IO) {
-        require(baseUrl.startsWith("https://")) { "请使用 HTTPS 接口地址。" }
-        require(model.isNotBlank()) { "请填写模型名称。" }
+        require(baseUrl.trimEnd('/') == "https://openrouter.ai/api/v1") { "当前版本仅允许使用免费 OpenRouter 模型通道。" }
+        require(model == "openrouter/free" || model.endsWith(":free")) { "为了避免产生费用，只允许选择免费模型。" }
         require(apiKey.isNotBlank()) { "请先填写 API Key。" }
 
         val endpoint = baseUrl.trimEnd('/') + "/chat/completions"
@@ -38,6 +38,7 @@ object CiscoAiClient {
             doOutput = true
             setRequestProperty("Authorization", "Bearer $apiKey")
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setRequestProperty("X-Title", "Cisco AI Assistant")
         }
         try {
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
