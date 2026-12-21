@@ -17,7 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.offset
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -88,7 +88,7 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF83A0FF), background = bg, surface = Color(0xFF121D30))) {
         Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17284A), bg)))) {
             Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(42.dp).background(Brush.linearGradient(listOf(Color(0xFF7D91FF), Color(0xFF62D8E8)), CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(42.dp).background(Brush.linearGradient(listOf(Color(0xFF7D91FF), Color(0xFF62D8E8))), CircleShape, contentAlignment = Alignment.Center) {
                     Text("C", color = Color(0xFF08101C), fontWeight = FontWeight.Black, fontSize = 23.sp)
                 }
                 Spacer(Modifier.width(12.dp))
