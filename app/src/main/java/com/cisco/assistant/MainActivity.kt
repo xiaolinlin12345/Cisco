@@ -86,8 +86,8 @@ private fun CiscoAvatar(modifier: Modifier = Modifier) {
 private fun CiscoApp(onEnableNavigation: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatLine>() }
-    var baseUrl by remember { mutableStateOf("") }
-    var modelName by remember { mutableStateOf("") }
+    var baseUrl by remember { mutableStateOf("https://generativelanguage.googleapis.com/v1beta/openai") }
+    var modelName by remember { mutableStateOf("gemini-3.8-flash") }
     var apiKey by remember { mutableStateOf("") }
     var showAiSettings by remember { mutableStateOf(true) }
     var isLoading by remember { mutableStateOf(false) }
@@ -148,7 +148,7 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                             OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it.trim() }, modifier = Modifier.fillMaxWidth(), label = { Text("服务地址（HTTPS）") }, placeholder = { Text("https://你的服务商/v1") }, singleLine = true)
                             OutlinedTextField(value = modelName, onValueChange = { modelName = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("模型名称") }, placeholder = { Text("填写服务商提供的模型 ID") }, singleLine = true)
                             OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("API Key（仅本次运行保存在内存）") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                            Text("需要你自己的兼容接口和 API Key；服务商可能收费。密钥不会写入 GitHub，也不会持久保存。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text("已预设 Google Gemini 接口和模型。还差你自己的 API Key：可到 Google AI Studio 申请免费额度；不要开通付费结算。密钥只在本次运行内存中使用，不会提交到 GitHub。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
