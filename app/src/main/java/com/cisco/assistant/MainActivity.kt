@@ -86,8 +86,8 @@ private fun CiscoAvatar(modifier: Modifier = Modifier) {
 private fun CiscoApp(onEnableNavigation: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatLine>() }
-    var baseUrl by remember { mutableStateOf("https://api.openai.com/v1") }
-    var modelName by remember { mutableStateOf("gpt-6.3-astra") }
+    var baseUrl by remember { mutableStateOf("https://openrouter.ai/api/v1") }
+    var modelName by remember { mutableStateOf("z-ai/glm-5.3:free") }
     var apiKey by remember { mutableStateOf("") }
     var showAiSettings by remember { mutableStateOf(true) }
     var isLoading by remember { mutableStateOf(false) }
@@ -147,17 +147,13 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                         if (showAiSettings) {
                             Text("选择 AI 模型", color = Color(0xFFB8C8E5), fontSize = 12.sp)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Button(onClick = { baseUrl = "https://api.openai.com/v1"; modelName = "gpt-6.3-astra" }, modifier = Modifier.weight(1f)) { Text("GPT-6.3", fontSize = 11.sp) }
-                                OutlinedButton(onClick = { baseUrl = "https://api.openai.com/v1"; modelName = "gpt-6.2-sol" }, modifier = Modifier.weight(1f)) { Text("GPT-6.2", fontSize = 11.sp) }
+                                Button(onClick = { modelName = "z-ai/glm-5.3:free" }, modifier = Modifier.weight(1f)) { Text("GLM-5.3 免费", fontSize = 11.sp) }
+                                OutlinedButton(onClick = { modelName = "nvidia/nemotron-3-ultra-550b-a55b:free" }, modifier = Modifier.weight(1f)) { Text("Nemotron 免费", fontSize = 11.sp) }
                             }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedButton(onClick = { baseUrl = "https://api.openai.com/v1"; modelName = "gpt-6-luna" }, modifier = Modifier.weight(1f)) { Text("GPT-6 Luna", fontSize = 11.sp) }
-                                OutlinedButton(onClick = { baseUrl = "https://generativelanguage.googleapis.com/v1beta/openai"; modelName = "gemini-3.8-flash" }, modifier = Modifier.weight(1f)) { Text("Gemini", fontSize = 11.sp) }
-                            }
-                            OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it.trim() }, modifier = Modifier.fillMaxWidth(), label = { Text("服务地址（HTTPS）") }, singleLine = true)
-                            OutlinedTextField(value = modelName, onValueChange = { modelName = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("模型 ID") }, singleLine = true)
-                            OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("当前服务商 API Key") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                            Text("默认已切换为 GPT-6.3 Astra（gpt-6.3-astra）。需要你自己的 OpenAI API Key；ChatGPT 会员不包含 API 额度。GPT-6.3 按量收费，未配置 Key 前不会发起请求。密钥只在本次运行内存中使用，不会提交到 GitHub。切换 Gemini 时请使用对应的 Gemini Key。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+                            OutlinedButton(onClick = { modelName = "openrouter/free" }, modifier = Modifier.fillMaxWidth()) { Text("自动挑选可用免费模型") }
+                            Text("免费模型通道：OpenRouter。当前模型：$modelName", color = Color(0xFFB8C8E5), fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                            OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("OpenRouter 免费 API Key") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                            Text("只允许调用免费模型（:free）或免费路由，不会自动切换到付费模型。需要先在 OpenRouter 免费注册并创建 API Key；不需要充值才能试用，但免费额度和可用性有限。密钥只保存在本次运行内存，不会提交到 GitHub。GPT-6.3 以后再接入。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
