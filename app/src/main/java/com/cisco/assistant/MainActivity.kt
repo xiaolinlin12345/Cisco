@@ -86,8 +86,8 @@ private fun CiscoAvatar(modifier: Modifier = Modifier) {
 private fun CiscoApp(onEnableNavigation: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatLine>() }
-    var baseUrl by remember { mutableStateOf("https://generativelanguage.googleapis.com/v1beta/openai") }
-    var modelName by remember { mutableStateOf("gemini-3.8-flash") }
+    var baseUrl by remember { mutableStateOf("https://api.openai.com/v1") }
+    var modelName by remember { mutableStateOf("gpt-6.3-astra") }
     var apiKey by remember { mutableStateOf("") }
     var showAiSettings by remember { mutableStateOf(true) }
     var isLoading by remember { mutableStateOf(false) }
@@ -145,10 +145,19 @@ private fun CiscoApp(onEnableNavigation: () -> Unit) {
                             }
                         }
                         if (showAiSettings) {
-                            OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it.trim() }, modifier = Modifier.fillMaxWidth(), label = { Text("服务地址（HTTPS）") }, placeholder = { Text("https://你的服务商/v1") }, singleLine = true)
-                            OutlinedTextField(value = modelName, onValueChange = { modelName = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("模型名称") }, placeholder = { Text("填写服务商提供的模型 ID") }, singleLine = true)
-                            OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("API Key（仅本次运行保存在内存）") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                            Text("已预设 Google Gemini 接口和模型。还差你自己的 API Key：可到 Google AI Studio 申请免费额度；不要开通付费结算。密钥只在本次运行内存中使用，不会提交到 GitHub。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text("选择 AI 模型", color = Color(0xFFB8C8E5), fontSize = 12.sp)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Button(onClick = { baseUrl = "https://api.openai.com/v1"; modelName = "gpt-6.3-astra" }, modifier = Modifier.weight(1f)) { Text("GPT-6.3", fontSize = 11.sp) }
+                                OutlinedButton(onClick = { baseUrl = "https://api.openai.com/v1"; modelName = "gpt-6.2-sol" }, modifier = Modifier.weight(1f)) { Text("GPT-6.2", fontSize = 11.sp) }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(onClick = { baseUrl = "https://api.openai.com/v1"; modelName = "gpt-6-luna" }, modifier = Modifier.weight(1f)) { Text("GPT-6 Luna", fontSize = 11.sp) }
+                                OutlinedButton(onClick = { baseUrl = "https://generativelanguage.googleapis.com/v1beta/openai"; modelName = "gemini-3.8-flash" }, modifier = Modifier.weight(1f)) { Text("Gemini", fontSize = 11.sp) }
+                            }
+                            OutlinedTextField(value = baseUrl, onValueChange = { baseUrl = it.trim() }, modifier = Modifier.fillMaxWidth(), label = { Text("服务地址（HTTPS）") }, singleLine = true)
+                            OutlinedTextField(value = modelName, onValueChange = { modelName = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("模型 ID") }, singleLine = true)
+                            OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("当前服务商 API Key") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                            Text("默认已切换为 GPT-6.3 Astra（gpt-6.3-astra）。需要你自己的 OpenAI API Key；ChatGPT 会员不包含 API 额度。GPT-6.3 按量收费，未配置 Key 前不会发起请求。密钥只在本次运行内存中使用，不会提交到 GitHub。切换 Gemini 时请使用对应的 Gemini Key。", color = Color(0xFFFFD59A), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
